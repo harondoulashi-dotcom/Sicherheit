@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sicherheits-Check · Hauswirtschaft</title>
+<style>
+  :root {
+    --ink: #1C2433;
+    --slate: #5A6678;
+    --paper: #FBFAF7;
+    --line: #E8E6E0;
+    --white: #FFFFFF;
+    --fire: #E8553A;
+    --knife: #6C5CE0;
+    --bolt: #1B7FB5;
+    --hygiene: #1FA971;
+    --alarm: #E8A23A;
+    --good: #1FA971;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    width: 100%;
+    max-width: 720px;
+    padding: 32px 24px 60px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+  h1 { font-size: 2.4rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
+  .lede { color: var(--slate); font-size: 1.05rem; line-height: 1.6; }
+
+  /* ---------- INTRO ---------- */
+  #intro { display: flex; flex-direction: column; gap: 18px; padding-top: 6vh; animation: fade .4s ease; }
+  #intro .kicker { color: var(--fire); }
+  .topic-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .topic { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 700; color: var(--ink);
+           background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .meta { color: var(--slate); font-size: 0.92rem; }
+  .btn {
+    align-self: flex-start; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 800; letter-spacing: .3px;
+    color: var(--white); background: var(--fire);
+    padding: 15px 36px; border-radius: 14px;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 8px 22px rgba(232,85,58,.28);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(232,85,58,.34); }
+  .btn:active { transform: translateY(0); }
+
+  /* ---------- QUIZ ---------- */
+  #quiz { display: none; flex-direction: column; gap: 0; animation: fade .35s ease; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .qcount { font-size: 0.9rem; font-weight: 700; color: var(--slate); }
+  .pts { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--ink); }
+  .pts .pill { background: var(--ink); color: var(--white); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; }
+  .streak-tag { color: var(--alarm); font-weight: 800; font-size: 0.85rem; }
+
+  .track { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 28px; }
+  .fill { height: 100%; width: 0; border-radius: 6px; transition: width .45s cubic-bezier(.4,0,.2,1); }
+
+  .cat { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 800;
+         letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; }
+  .cat .dot { width: 10px; height: 10px; }
+
+  .question { font-size: 1.4rem; font-weight: 800; line-height: 1.35; margin-bottom: 26px; letter-spacing: -0.3px; }
+
+  .opts { display: flex; flex-direction: column; gap: 12px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--white); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; cursor: pointer; text-align: left;
+    font-size: 1rem; font-weight: 600; color: var(--ink);
+    transition: border-color .18s, background .18s, transform .12s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--ink); transform: translateX(3px); }
+  .opt .key { flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px;
+              background: var(--paper); border: 1px solid var(--line);
+              display: flex; align-items: center; justify-content: center;
+              font-weight: 800; font-size: 0.9rem; color: var(--slate); transition: all .18s; }
+  .opt.correct { border-color: var(--good); background: #EAF7F0; }
+  .opt.correct .key { background: var(--good); color: #fff; border-color: var(--good); }
+  .opt.wrong { border-color: var(--fire); background: #FCEDE9; }
+  .opt.wrong .key { background: var(--fire); color: #fff; border-color: var(--fire); }
+  .opt.reveal { border-color: var(--good); }
+  .opt.reveal .key { background: var(--good); color: #fff; border-color: var(--good); }
+  .opt:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 18px; border-radius: 14px; padding: 16px 18px;
+    font-size: 0.96rem; line-height: 1.5; display: none; border-left: 4px solid;
+  }
+  .feedback.ok { background: #EAF7F0; border-color: var(--good); color: #126b46; display: block; }
+  .feedback.no { background: #FCEDE9; border-color: var(--fire); color: #a83422; display: block; }
+  .feedback strong { font-weight: 800; }
+
+  .next {
+    margin-top: 20px; align-self: flex-end; border: none; cursor: pointer;
+    font-size: 1rem; font-weight: 800; color: var(--white); background: var(--ink);
+    padding: 13px 30px; border-radius: 12px; display: none; transition: transform .15s;
+  }
+  .next:hover { transform: translateX(3px); }
+
+  /* ---------- RESULT ---------- */
+  #result { display: none; flex-direction: column; gap: 0; align-items: center; text-align: center; padding-top: 4vh; animation: fade .45s ease; }
+  .badge {
+    width: 100%; border-radius: 22px; padding: 40px 30px; margin-bottom: 26px;
+    background: var(--white); border: 2px solid var(--line);
+  }
+  .badge.pass { border-color: var(--good); box-shadow: 0 16px 40px rgba(31,169,113,.14); }
+  .badge.fail { border-color: var(--fire); box-shadow: 0 16px 40px rgba(232,85,58,.12); }
+  .badge .seal { font-size: 3rem; margin-bottom: 8px; }
+  .badge .ttl { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.3px; }
+  .badge .sub { color: var(--slate); margin: 8px auto 22px; max-width: 380px; line-height: 1.5; font-size: 0.98rem; }
+  .ring { font-size: 3.6rem; font-weight: 900; line-height: 1; }
+  .ring small { display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate); margin-top: 6px; letter-spacing: .5px; }
+  .stats { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 20px; min-width: 92px; }
+  .stat .v { font-size: 1.5rem; font-weight: 900; }
+  .stat .l { font-size: 0.72rem; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { 0% { transform: scale(.96); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  .pop { animation: pop .3s ease; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 2rem; }
+    .question { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <span class="kicker">Hauswirtschaft · Klasse 8</span>
+    <h1>Dein Sicherheits-Check.</h1>
+    <p class="lede">Zeig, dass du die fünf Küchenregeln im Griff hast. Bestehe mit 80 % und du bekommst deine Sicherheits-Lizenz.</p>
+    <div class="topic-row">
+      <span class="topic"><span class="dot" style="background:var(--fire)"></span>Herd</span>
+      <span class="topic"><span class="dot" style="background:var(--knife)"></span>Messer</span>
+      <span class="topic"><span class="dot" style="background:var(--bolt)"></span>Geräte</span>
+      <span class="topic"><span class="dot" style="background:var(--hygiene)"></span>Hygiene</span>
+      <span class="topic"><span class="dot" style="background:var(--alarm)"></span>Notfall</span>
+    </div>
+    <p class="meta">25 Fragen · jede Runde neu gemischt · sofortiges Feedback</p>
+    <button class="btn" onclick="start()">Quiz starten</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="topbar">
+      <span class="qcount" id="qcount">Frage 1 / 25</span>
+      <span class="pts">
+        <span class="streak-tag" id="streakTag"></span>
+        <span class="pill" id="pts">0 Pkt</span>
+      </span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+
+    <div class="cat" id="cat"></div>
+    <div class="question" id="question"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next" id="next" onclick="next()">Weiter →</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result"></section>
+
+</div>
+
+<script>
+const CATS = {
+  "Herd & Backofen":        { c: "var(--fire)",    hex: "#E8553A" },
+  "Messer & Schneidgeräte": { c: "var(--knife)",   hex: "#6C5CE0" },
+  "Elektrogeräte":          { c: "var(--bolt)",    hex: "#1B7FB5" },
+  "Hygiene & Sauberkeit":   { c: "var(--hygiene)", hex: "#1FA971" },
+  "Brandschutz & Notfall":  { c: "var(--alarm)",   hex: "#E8A23A" },
+};
+
+const BANK = [
+  // HERD
+  { cat: "Herd & Backofen", q: "Im Topf entsteht ein Fettbrand. Was tust du?", o: ["Mit Wasser ablöschen", "Deckel drauf und Herd ausschalten", "Mehl darüber streuen", "Topf nach draußen tragen"], a: 1, why: "Wasser im Fett erzeugt eine Stichflamme. Der Deckel erstickt das Feuer." },
+  { cat: "Herd & Backofen", q: "Wie drehst du die Topfgriffe auf dem Herd?", o: ["Nach außen über die Kante", "Nach innen zur Arbeitsfläche", "Über die heiße Nachbarplatte", "Ist völlig egal"], a: 1, why: "Nach innen kann niemand den Topf im Vorbeigehen herunterstoßen." },
+  { cat: "Herd & Backofen", q: "Warum keine weiten Ärmel beim Kochen?", o: ["Sieht unordentlich aus", "Stoff kann Feuer fangen oder hängen bleiben", "Man schwitzt mehr", "Es gibt keinen Grund"], a: 1, why: "Weite Ärmel können sich entzünden oder Töpfe vom Herd reißen." },
+  { cat: "Herd & Backofen", q: "Du erhitzt Öl in einer Pfanne. Was ist wichtig?", o: ["Höchste Stufe für Tempo", "In der Nähe bleiben und aufpassen", "Pfanne kurz allein lassen", "Deckel fest verschließen"], a: 1, why: "Heißes Öl kann sich schnell entzünden – nie unbeaufsichtigt lassen." },
+  { cat: "Herd & Backofen", q: "Was gehört NICHT auf eine heiße Herdplatte?", o: ["Edelstahltopf", "Gusseiserne Pfanne", "Plastikbehälter", "Emaille-Topf"], a: 2, why: "Plastik schmilzt und setzt giftige Dämpfe frei." },
+
+  // MESSER
+  { cat: "Messer & Schneidgeräte", q: "Was beschreibt der „Bärenpfoten-Griff“?", o: ["Daumen ausstrecken", "Fingerkuppen einrollen, Messer am Knöchel führen", "Messer von unten greifen", "Mit flacher Hand drücken"], a: 1, why: "Eingerollte Finger schützen die Kuppen – die Klinge gleitet am Knöchel." },
+  { cat: "Messer & Schneidgeräte", q: "Wohin legst du ein Messer nach Gebrauch?", o: ["In die volle Spüle", "Lose in die Schublade", "Messerblock oder Magnetleiste", "Klinge nach oben auf den Tisch"], a: 2, why: "So greift niemand versehentlich in die Klinge." },
+  { cat: "Messer & Schneidgeräte", q: "Du hast dich geschnitten. Was zuerst?", o: ["Weiterarbeiten", "Druck auf die Wunde, Lehrkraft rufen", "Wunde abreiben", "Pflaster suchen und schweigen"], a: 1, why: "Druck stoppt die Blutung; die Lehrkraft hilft bei der Versorgung." },
+  { cat: "Messer & Schneidgeräte", q: "Wozu das Schneidbrett mit feuchtem Tuch unterlegen?", o: ["Für die Hygiene", "Damit es nicht verrutscht", "Damit es schöner aussieht", "Ist nicht nötig"], a: 1, why: "Ein rutschendes Brett ist die häufigste Schnittursache." },
+  { cat: "Messer & Schneidgeräte", q: "Wie greifst du das Messer richtig?", o: ["Zeigefinger auf dem Klingenrücken", "Griff fest umschließen, Daumen einschlagen", "Locker mit zwei Fingern", "Daumen vorn an die Klinge"], a: 1, why: "Ein fester, kontrollierter Griff verhindert Abrutschen." },
+
+  // ELEKTRO
+  { cat: "Elektrogeräte", q: "Bevor du die Messer eines Stabmixers reinigst …", o: ["auf Stufe 1 schalten", "Stecker ziehen", "unter laufendem Gerät spülen", "nichts beachten"], a: 1, why: "Ohne Strom kann sich das Gerät nicht versehentlich einschalten." },
+  { cat: "Elektrogeräte", q: "Was ist beim Toaster strikt verboten?", o: ["Mit Metall hineinstechen", "Toastbrot rösten", "Krümelschublade leeren", "Daneben stehen"], a: 0, why: "Metall im Toaster bedeutet Stromschlaggefahr." },
+  { cat: "Elektrogeräte", q: "Warum nie mit nassen Händen an Elektrogeräte?", o: ["Wasser leitet keinen Strom", "Stromschlaggefahr", "Geräte rosten", "Macht keinen Unterschied"], a: 1, why: "Wasser leitet Strom – nasse Hände können einen Schlag auslösen." },
+  { cat: "Elektrogeräte", q: "Was darf NICHT in die Mikrowelle?", o: ["Glasschüssel", "Keramikteller", "Aluminiumfolie", "Mikrowellengeeignete Box"], a: 2, why: "Metall verursacht Funken und kann das Gerät beschädigen." },
+  { cat: "Elektrogeräte", q: "Ein Gerät riecht verschmort. Was tust du?", o: ["Weiterbenutzen", "Ausschalten und Lehrkraft melden", "Fenster auf und weiter", "Wasser darüber"], a: 1, why: "Defekte Geräte sofort vom Strom und melden – Brandgefahr." },
+
+  // HYGIENE
+  { cat: "Hygiene & Sauberkeit", q: "Wie lange Hände mindestens waschen?", o: ["5 Sekunden", "10 Sekunden", "20 Sekunden", "Kurz abspülen reicht"], a: 2, why: "Erst nach rund 20 Sekunden mit Seife sind die meisten Keime weg." },
+  { cat: "Hygiene & Sauberkeit", q: "Wann musst du dir die Hände waschen?", o: ["Nur wenn sichtbar schmutzig", "Vor dem Kochen und nach rohem Fleisch", "Nur wenn jemand zuschaut", "Einmal pro Stunde"], a: 1, why: "Rohes Fleisch überträgt Keime – danach immer waschen." },
+  { cat: "Hygiene & Sauberkeit", q: "Warum Ringe und Armbänder ablegen?", o: ["Sie kratzen das Geschirr", "Darunter sammeln sich Keime", "Sie sind zu schade", "Kein Grund"], a: 1, why: "Unter Schmuck sammeln sich Bakterien, die ins Essen geraten." },
+  { cat: "Hygiene & Sauberkeit", q: "Getrennte Schneidbretter braucht man für …", o: ["Ein Brett reicht", "Fleisch, Gemüse und Brot getrennt", "Nur Fisch", "Süßes und Salziges"], a: 1, why: "Trennung verhindert die Übertragung von Keimen vom Fleisch." },
+  { cat: "Hygiene & Sauberkeit", q: "Du musst niesen. Wohin?", o: ["In die Hand", "Über das Essen", "In die Armbeuge", "Einfach zur Seite"], a: 2, why: "Die Armbeuge fängt Tröpfchen auf, ohne dass die Hände kontaminiert werden." },
+
+  // BRANDSCHUTZ
+  { cat: "Brandschutz & Notfall", q: "Welche Nummer ruft die Feuerwehr?", o: ["110", "112", "118", "115"], a: 1, why: "112 ist europaweit der Notruf für Feuerwehr und Rettungsdienst." },
+  { cat: "Brandschutz & Notfall", q: "Erster Schritt bei einem Brand in der Küche?", o: ["Sofort mit Wasser löschen", "Ruhe bewahren und andere warnen", "Fenster öffnen", "Alleine den Löscher holen"], a: 1, why: "Ruhe und Warnung der anderen gehen jeder Löschaktion voraus." },
+  { cat: "Brandschutz & Notfall", q: "Wer bedient den Feuerlöscher in der Schule?", o: ["Der nächststehende Schüler", "Die Lehrkraft", "Jeder, der will", "Niemand"], a: 1, why: "Das Löschen übernimmt die Lehrkraft – Schüler bringen sich in Sicherheit." },
+  { cat: "Brandschutz & Notfall", q: "Auch bei kleinen Zwischenfällen sollst du …", o: ["es selbst regeln", "immer die Lehrkraft informieren", "nur bei Blut melden", "bis zum Stundenende warten"], a: 1, why: "Auch Kleinigkeiten melden – früh erkannt bleibt es klein." },
+  { cat: "Brandschutz & Notfall", q: "Du hast dich leicht verbrannt. Was hilft?", o: ["Eiswürfel direkt auflegen", "Butter darauf streichen", "Stelle kühlen mit handwarmem Wasser", "Mit einem Tuch fest abreiben"], a: 2, why: "Lauwarmes Wasser kühlt schonend; Eis und Hausmittel können die Haut zusätzlich schädigen." },
+];
+
+let qs = [], i = 0, score = 0, correct = 0, streak = 0, maxStreak = 0, locked = false;
+
+function shuffle(a){ a=[...a]; for(let k=a.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[a[k],a[j]]=[a[j],a[k]];} return a; }
+
+function start(){
+  qs = shuffle(BANK); i=0; score=0; correct=0; streak=0; maxStreak=0;
+  document.getElementById('intro').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz').style.display='flex';
+  render();
+}
+
+function render(){
+  locked=false;
+  const q = qs[i], cat = CATS[q.cat];
+  document.getElementById('qcount').textContent = `Frage ${i+1} / ${qs.length}`;
+  document.getElementById('pts').textContent = `${score} Pkt`;
+  document.getElementById('streakTag').textContent = streak>=3 ? `🔥 ${streak}er-Serie` : '';
+
+  const fill = document.getElementById('fill');
+  fill.style.width = (i/qs.length*100) + '%';
+  fill.style.background = cat.hex;
+
+  const c = document.getElementById('cat');
+  c.style.color = cat.hex;
+  c.innerHTML = `<span class="dot" style="background:${cat.hex}"></span>${q.cat}`;
+
+  document.getElementById('question').textContent = q.q;
+
+  const keys = ['A','B','C','D'];
+  const ow = document.getElementById('opts');
+  ow.innerHTML='';
+  q.o.forEach((txt,idx)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="key">${keys[idx]}</span><span>${txt}</span>`;
+    b.onclick=()=>choose(idx,b);
+    ow.appendChild(b);
+  });
+
+  const fb=document.getElementById('feedback'); fb.style.display='none'; fb.className='feedback';
+  document.getElementById('next').style.display='none';
+}
+
+function choose(idx,btn){
+  if(locked) return; locked=true;
+  const q=qs[i];
+  const opts=[...document.querySelectorAll('.opt')];
+  opts.forEach(o=>o.disabled=true);
+  const fb=document.getElementById('feedback');
+
+  if(idx===q.a){
+    btn.classList.add('correct','pop');
+    streak++; maxStreak=Math.max(maxStreak,streak); correct++;
+    const bonus = streak>=4?20 : streak>=2?15 : 10;
+    score+=bonus;
+    fb.className='feedback ok';
+    fb.innerHTML=`<strong>Richtig. +${bonus} Punkte${streak>=2?` · ${streak}er-Serie`:''}</strong><br>${q.why}`;
+  } else {
+    btn.classList.add('wrong');
+    opts[q.a].classList.add('reveal');
+    streak=0;
+    fb.className='feedback no';
+    fb.innerHTML=`<strong>Nicht ganz.</strong> Richtig wäre <strong>${q.o[q.a]}</strong>.<br>${q.why}`;
+  }
+  document.getElementById('pts').textContent=`${score} Pkt`;
+  document.getElementById('streakTag').textContent = streak>=3 ? `🔥 ${streak}er-Serie` : '';
+  document.getElementById('next').textContent = i+1>=qs.length ? 'Ergebnis →' : 'Weiter →';
+  document.getElementById('next').style.display='block';
+}
+
+function next(){
+  i++;
+  if(i>=qs.length) result();
+  else render();
+}
+
+function result(){
+  document.getElementById('quiz').style.display='none';
+  const pct=Math.round(correct/qs.length*100);
+  const pass=pct>=80;
+  const r=document.getElementById('result');
+  r.innerHTML=`
+    <div class="badge ${pass?'pass':'fail'}">
+      <div class="seal">${pass?'🏅':'📋'}</div>
+      <div class="ttl" style="color:${pass?'var(--good)':'var(--fire)'}">
+        ${pass?'Sicherheits-Lizenz erhalten':'Noch nicht bestanden'}
+      </div>
+      <div class="sub">${pass
+        ? 'Stark – du kennst die Küchenregeln und darfst loslegen.'
+        : 'Kein Problem. Schau dir die Einweisung nochmal an und starte einen neuen Versuch.'}</div>
+      <div class="ring" style="color:${pass?'var(--good)':'var(--fire)'}">${pct}%<small>${correct} von ${qs.length} richtig</small></div>
+      <div class="stats">
+        <div class="stat"><div class="v" style="color:var(--ink)">${score}</div><div class="l">Punkte</div></div>
+        <div class="stat"><div class="v" style="color:var(--good)">${correct}</div><div class="l">Richtig</div></div>
+        <div class="stat"><div class="v" style="color:var(--fire)">${qs.length-correct}</div><div class="l">Falsch</div></div>
+        <div class="stat"><div class="v" style="color:var(--alarm)">${maxStreak}</div><div class="l">Beste Serie</div></div>
+      </div>
+    </div>
+    <button class="btn" style="background:var(--ink);box-shadow:none" onclick="start()">Nochmal versuchen</button>
+  `;
+  r.style.display='flex';
+}
+</script>
+</body>
+</html>
